@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With Kunftig installed (optional), entity sounds are played and moved by its backport of 1.21.1's entity-bound sounds
+  (`KunftigSounds`); without it, or with `smoothEveryFrame` off, the mixer does it as before (owner request, 2026-12-22).
 - Sound engine and audio device loss (owner report, 2026-10-25: headset off → silence, back on → no sound until
   Refresh Sounds, freezes and crashes in Dynamic Surroundings' `flushSound`). Evidence:
   `docs/evidence/2026-10-25-audio-device-loss.md`.

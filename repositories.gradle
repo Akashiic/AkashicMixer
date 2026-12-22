@@ -1,3 +1,15 @@
-// Additional repositories for dependencies. None needed yet.
+// Additional repositories for dependencies.
 repositories {
+    // Kunftig (optional at runtime), built by JitPack from its GitHub repository.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "JitPack"
+                url = "https://jitpack.io"
+            }
+        }
+        filter {
+            includeGroup("com.github.Akashiic.kunftig")
+        }
+    }
 }

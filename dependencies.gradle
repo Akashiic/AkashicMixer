@@ -3,9 +3,15 @@
  * runtimeOnlyNonPublishable, devOnlyNonPublishable, shadowImplementation and test*.
  *
  * Runtime: Minecraft 1.7.10 + Forge 10.13.4.1614 and UniMixins (added automatically because usesMixins = true).
- * Nothing else: the mixer is a small core that AkashicFM and AkashicWeb depend on, so it stays dependency-free.
+ * Nothing else: the mixer is a small core that AkashicFM and AkashicWeb depend on, so it needs no other mod. Kunftig is
+ * optional (KunftigSoundsBridge): compile-only, and in the dev client only with -PwithKunftig.
  */
 dependencies {
+    compileOnly("com.github.Akashiic.kunftig:kunftig:ebe0cd7334:dev") { transitive = false }
+    if (project.hasProperty("withKunftig")) {
+        runtimeOnlyNonPublishable("com.github.Akashiic.kunftig:kunftig:ebe0cd7334:dev") { transitive = false }
+    }
+
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

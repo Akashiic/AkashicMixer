@@ -34,7 +34,8 @@ import paulscode.sound.SoundSystem;
  * to each server so it sends them, and
  * (with {@code smoothEveryFrame}) moves every playing bound sound each frame to where its entity is drawn: Minecraft
  * moves sounds 20 times a second but the listener every frame, which at flying speed leaves a bound sound jumping up
- * to a block behind or ahead. Client thread.
+ * to a block behind or ahead. With Kunftig installed, its backport of 1.21.1's bound sounds plays and moves them
+ * instead ({@link KunftigSoundsBridge}). Client thread.
  */
 public final class EntitySounds {
 
@@ -59,7 +60,7 @@ public final class EntitySounds {
                 .playSound(
                     new PositionedSoundRecord(sound, message.volume, message.pitch, message.x, message.y, message.z));
         } else {
-            play(new EntityBoundSound(sound, entity, message.volume, message.pitch));
+            play(sound, entity, message.volume, message.pitch);
         }
     }
 
@@ -84,7 +85,7 @@ public final class EntitySounds {
             }
         }
         if (entity == null) return false;
-        play(new EntityBoundSound(new ResourceLocation(name), entity, volume, pitch));
+        play(new ResourceLocation(name), entity, volume, pitch);
         return true;
     }
 
@@ -92,7 +93,10 @@ public final class EntitySounds {
         return SoundAnchor.atEntity(x, y, z, e.posX, e.posY, e.boundingBox.minY, e.posY + e.getEyeHeight(), e.posZ);
     }
 
-    private static void play(EntityBoundSound sound) {
+    private static void play(ResourceLocation name, Entity entity, float volume, float pitch) {
+        // Kunftig carries the backport of 1.21.1's entity-bound sounds; with it installed, it moves them.
+        if (smoothEveryFrame && KunftigSoundsBridge.play(name, entity, volume, pitch)) return;
+        EntityBoundSound sound = new EntityBoundSound(name, entity, volume, pitch);
         Minecraft.getMinecraft()
             .getSoundHandler()
             .playSound(sound);
