@@ -23,6 +23,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
     acceptableRemoteVersions = "*",
+    dependencies = "after:kunftig",
     guiFactory = "com.akashiic.mixer.client.MixerGuiFactory")
 public class AkashicMixer {
 

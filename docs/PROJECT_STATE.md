@@ -1,6 +1,6 @@
 # Project state
 
-Last update: 2026-11-03. Status: **first version, not released, not observed in the Forbidden pack.**
+Last update: 2026-12-22. Status: **first version, not released, not observed in the Forbidden pack.**
 
 ## Evidence
 
@@ -22,6 +22,7 @@ Last update: 2026-11-03. Status: **first version, not released, not observed in 
 | Why sounds are left behind in 1.7.10 and what current Minecraft (26.3) does instead: one-shot sounds are fixed points in both; entity-bound sounds (`EntityBoundSoundInstance`, `ClientboundSoundEntityPacket`) follow their entity | STATIC | [`research/2026-11-03-sounds-left-behind.md`](research/2026-11-03-sounds-left-behind.md) |
 | Entity sounds: a server sound of a moving pig, of the flying player (22 blocks/s) and the player's own client sound stay on the entity (0.00 block at every frame with `smoothEveryFrame`); a sound next to an entity stays vanilla; a dying entity's sound finishes where it died; without the hello the server sends vanilla; `SoundAnchor` unit-tested (5 tests; 54 in total) | AUTOMATED (Linux dev client, integrated server, Java 8, OpenAL null backend) | [`evidence/2026-11-03-entity-sounds-smoke.md`](evidence/2026-11-03-entity-sounds-smoke.md) |
 | Entity sounds, second pass: every vanilla sound path surveyed; the server acts on the final per-player `sendPacket`; vanilla `/playsound` is bound for mixer clients and plays at the player (not the block corner) for vanilla clients; a direct packet at the block centre (Crucible's `CraftPlayer.playSound`) and client sounds at an entity's eyes are bound | STATIC (vanilla and Crucible `cd1de3d` sources) and AUTOMATED (Linux dev client) | [`evidence/2026-11-03-entity-sounds-playsound.md`](evidence/2026-11-03-entity-sounds-playsound.md) |
+| Optional Kunftig: with it installed, entity sounds are played and moved by its `KunftigSounds`; without it, by the mixer as before; in both, at most 0.00006 block from the entity at every frame | AUTOMATED (Linux dev client, integrated server, Java 8, OpenAL null backend) | [`evidence/2026-12-22-entity-sounds-kunftig-smoke.md`](evidence/2026-12-22-entity-sounds-kunftig-smoke.md) |
 | Next to other mods' buttons (Enhanced Sounds, Refresh Sounds), with Hodgepodge, with real AkashicFM/AkashicWeb sources, on Windows | **not observed** | needs an in-game test in the Forbidden pack |
 
 ## Open points

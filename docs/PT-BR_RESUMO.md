@@ -1,6 +1,6 @@
 # Resumo em português
 
-Atualizado em 2026-11-03. **Primeira versão, sem release, ainda não testada no pack Forbidden.**
+Atualizado em 2026-12-22. **Primeira versão, sem release, ainda não testada no pack Forbidden.**
 
 O AkashicMixer é o núcleo de som dos mods Akashic (AkashicFM e AkashicWeb dependem dele).
 
@@ -35,6 +35,8 @@ O AkashicMixer é o núcleo de som dos mods Akashic (AkashicFM e AkashicWeb depe
   cliente, um som que pertence a uma entidade vai como "som na entidade N" e o cliente o mantém preso nela, como fazem
   os sons presos a entidades no Minecraft atual, e o move a cada frame. Os seus próprios sons do cliente também ficam
   em você. Quem não tem o Mixer (jogador ou servidor) continua com o som vanilla. Opções em `entity_sounds`.
+- **Com o Künftig instalado (opcional), quem prende os sons nas entidades é ele** (22/12/2026), com o backport do
+  comportamento do 1.21.1. Sem o Künftig, ou com `smoothEveryFrame` desligado, o Mixer faz sozinho, como antes.
 - **`/playsound` sem coordenadas toca no jogador** (03/11). O vanilla (e o do Bukkit, no Crucible) usava o canto (ou
   o centro) do bloco do jogador, então o som vinha de até 1,4 bloco para o lado. Com o Mixer no servidor ele toca no
   jogador para todo mundo; com o Mixer também no cliente, ele fica preso no jogador. Também ficam presos os sons de
@@ -66,6 +68,9 @@ Verificado:
   [`evidence/2026-11-03-entity-sounds-playsound.md`](evidence/2026-11-03-entity-sounds-playsound.md));
 - roteamento num cliente de desenvolvimento (02/11): com a Música do Minecraft em 0 os sons roteados tocam no volume
   do canal, mudam ao vivo, ficam mudos ao mutar, e a tela do Mixer com 6 canais cabe em 1280x720 (AUTOMATED;
-  [`evidence/2026-11-02-sound-routing-smoke.md`](evidence/2026-11-02-sound-routing-smoke.md)).
+  [`evidence/2026-11-02-sound-routing-smoke.md`](evidence/2026-11-02-sound-routing-smoke.md));
+- som na entidade com e sem o Künftig (22/12): o som do jogador voando e o de um porco andando ficam a no máximo
+  0,00006 bloco da entidade em todo frame (AUTOMATED;
+  [`evidence/2026-12-22-entity-sounds-kunftig-smoke.md`](evidence/2026-12-22-entity-sounds-kunftig-smoke.md)).
 
 Falta: ver no jogo o Menu Cinematic de verdade (0.7.0-alpha.5) com o Mixer; testar no pack Forbidden (com Hodgepodge, Enhanced Sounds e Refresh Sounds), com rádios e telas de verdade, no Windows; e tirar/recolocar o fone de verdade no Windows com o pack completo (Dynamic Surroundings, ArchaicFix, Akashic Voice), incluindo a troca de dispositivo padrão; e o som na entidade num servidor dedicado com ping de verdade, no Windows, no pack (Hodgepodge, Dynamic Surroundings, Sound Physics) e com muitos mobs; e num servidor Crucible de verdade, com plugins e jogador em vanish.
