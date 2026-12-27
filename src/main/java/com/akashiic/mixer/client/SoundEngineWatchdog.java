@@ -5,6 +5,7 @@ import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.audio.SoundManager;
 
 import com.akashiic.mixer.AkashicMixer;
+import com.akashiic.mixer.api.AkashicMixerApi;
 import com.akashiic.mixer.core.DefaultDeviceFollower;
 import com.akashiic.mixer.core.EngineRecovery;
 import com.akashiic.mixer.core.EngineRecovery.Health;
@@ -25,8 +26,10 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * to restart, and the restart is {@code SoundManager.reloadSoundSystem()} only: the engine, not the sound registry, so
  * no resource reload and no long freeze. The sound comes back without Refresh Sounds.</li>
  * <li>With {@code followDefaultDevice} too: every {@link #DEVICE_PROBE_NANOS} compares Windows' default output with the
- * engine's device ({@link DefaultDeviceFollower}) and restarts the engine on the new default, so every Minecraft
- * sound follows the headset.</li>
+ * engine's device ({@link DefaultDeviceFollower}) and takes the engine to the new default, so every Minecraft sound
+ * follows the headset.</li>
+ * <li>Both move the running engine to the new device when OpenAL can ({@link OpenAlEngine#reopen}, LWJGL 3 only) and
+ * restart it otherwise.</li>
  * <li>After a restart of its own, if background music was playing, the next track starts within
  * {@link MusicResume#DELAY_TICKS} ticks instead of after vanilla's 10-20 minute pause.</li>
  * </ul>
@@ -55,11 +58,14 @@ public final class SoundEngineWatchdog {
     private String[] lastDevices;
     private boolean musicWasPlaying;
     private long resumeMusicUntilNanos;
+    /** The current episode was solved without a restart: nothing stopped, so there is no music to resume. */
+    private boolean moved;
     private boolean disabled;
 
     public SoundEngineWatchdog(boolean recover, boolean followDefault) {
         this.recover = recover;
         this.followDefault = recover && followDefault;
+        recovery.canReopen(OpenAlEngine.canReopen());
     }
 
     /** {@code MixinSoundManager}: may {@code reloadSoundSystem} run now? False defers it. Client thread. */
@@ -89,7 +95,7 @@ public final class SoundEngineWatchdog {
                 return;
             }
         } catch (LinkageError | RuntimeException e) {
-            disabled = true;
+            disable();
             AkashicMixer.LOG.warn("AkashicMixer: sound engine watchdog disabled", e);
             return;
         }
@@ -105,7 +111,7 @@ public final class SoundEngineWatchdog {
             health = OpenAlEngine.health(manager);
             engine = OpenAlEngine.system(manager);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            disabled = true;
+            disable();
             AkashicMixer.LOG.warn("AkashicMixer: sound engine watchdog disabled, cannot read the engine state", e);
             return;
         }
@@ -118,12 +124,21 @@ public final class SoundEngineWatchdog {
         boolean wasFailing = recovery.failing();
         int restarts = recovery.restarts();
         if (!recovery.update(health, now)) {
-            if (wasFailing && !recovery.failing() && restarts > 0) {
+            if (wasFailing && !recovery.failing() && restarts > 0 && !moved) {
                 AkashicMixer.LOG.info("AkashicMixer: sound engine is back after {} restart(s)", restarts);
                 if (musicWasPlaying) resumeMusicUntilNanos = now + MUSIC_RESUME_WINDOW_NANOS;
             }
             return;
         }
+        if (recovery.reopenFirst(health) && OpenAlEngine.reopen()) {
+            AkashicMixer.LOG.info("AkashicMixer: sound engine {}; moved it to the default output", describe(health));
+            moved = true;
+            // Look at once whether the engine and the default agree now.
+            defaultMoved = false;
+            nextDeviceProbeNanos = now;
+            return;
+        }
+        moved = false;
         int attempt = recovery.restarts();
         if (attempt <= 3 || attempt % 10 == 0) {
             AkashicMixer.LOG
@@ -134,6 +149,13 @@ public final class SoundEngineWatchdog {
         } catch (RuntimeException e) {
             AkashicMixer.LOG.warn("AkashicMixer: sound engine restart failed; will retry", e);
         }
+    }
+
+    /** Nobody recovers the engine from here on, so mods that were waiting for the mixer must do it themselves. */
+    private void disable() {
+        disabled = true;
+        AkashicMixerApi.setRecoversSoundEngine(false);
+        AkashicMixerApi.setFollowsDefaultDevice(false);
     }
 
     /** HEALTHY, or DEFAULT_CHANGED when Windows' default output moved to another device. */

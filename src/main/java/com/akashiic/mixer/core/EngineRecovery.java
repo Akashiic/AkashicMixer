@@ -12,6 +12,10 @@ package com.akashiic.mixer.core;
  * engine on a device that is no longer Windows' default ({@code DEFAULT_CHANGED}) is restarted once that has held for
  * {@link #DEFAULT_GRACE_NANOS} (longer than the 2 s between device checks, so a second check confirms it): a headset
  * that flips profiles while connecting causes one restart, not several.
+ * <p>
+ * Where the engine can move to another device without a restart ({@link #canReopen}), the first attempt of an episode
+ * that is only about the device does that ({@link #reopenFirst}). It costs milliseconds, so a lost device waits
+ * {@link #DISCONNECT_REOPEN_GRACE_NANOS} only. If the engine is still unhealthy afterwards, the restarts follow.
  */
 public final class EngineRecovery {
 
@@ -31,6 +35,7 @@ public final class EngineRecovery {
     public static final long FIRST_DELAY_NANOS = 1_000_000_000L;
     public static final long MAX_DELAY_NANOS = 10_000_000_000L;
     public static final long DISCONNECT_GRACE_NANOS = 3_000_000_000L;
+    public static final long DISCONNECT_REOPEN_GRACE_NANOS = 1_000_000_000L;
     public static final long DEFAULT_GRACE_NANOS = 2_500_000_000L;
 
     private boolean failing;
@@ -39,6 +44,7 @@ public final class EngineRecovery {
     private Health graceHealth;
     private long graceSinceNanos;
     private int restarts;
+    private boolean canReopen;
 
     /**
      * Feeds the latest health; true when the engine should be restarted now (the caller restarts it). A HEALTHY
@@ -55,7 +61,7 @@ public final class EngineRecovery {
             graceHealth = null;
             return false;
         }
-        long grace = health == Health.DISCONNECTED ? DISCONNECT_GRACE_NANOS
+        long grace = health == Health.DISCONNECTED ? canReopen ? DISCONNECT_REOPEN_GRACE_NANOS : DISCONNECT_GRACE_NANOS
             : health == Health.DEFAULT_CHANGED ? DEFAULT_GRACE_NANOS : 0L;
         if (grace > 0) {
             if (graceHealth != health) {
@@ -76,6 +82,16 @@ public final class EngineRecovery {
         nextNanos = nowNanos + delayNanos;
         restarts++;
         return true;
+    }
+
+    /** Can the engine move to another device without a restart? */
+    public void canReopen(boolean value) {
+        canReopen = value;
+    }
+
+    /** After {@link #update} returned true for {@code health}: try to move the engine before restarting it. */
+    public boolean reopenFirst(Health health) {
+        return canReopen && restarts == 1 && (health == Health.DISCONNECTED || health == Health.DEFAULT_CHANGED);
     }
 
     /** Restarts asked for in the current episode (0 when healthy). */

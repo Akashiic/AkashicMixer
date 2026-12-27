@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A lost or changed output device no longer restarts the sound engine on LWJGL 3 (lwjgl3ify): the running engine moves
+  to the default output (`ALC_SOFT_reopen_device`), so sounds, music and voice go on. A lost device waits 1 s instead
+  of 3. The restart stays for LWJGL 2 and for a move that did not help. If the watchdog disables itself, the API no
+  longer announces recovery, so AkashicVoiceChat stops waiting for it. Evidence:
+  `docs/evidence/2026-12-27-reopen-device.md`.
 - With Kunftig installed (optional), entity sounds are played and moved by its backport of 1.21.1's entity-bound sounds
   (`KunftigSounds`); without it, or with `smoothEveryFrame` off, the mixer does it as before (owner request, 2026-12-22).
 - Sound engine and audio device loss (owner report, 2026-10-25: headset off → silence, back on → no sound until

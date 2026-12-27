@@ -68,6 +68,36 @@ class EngineRecoveryTest {
     }
 
     @Test
+    void anEngineThatCanMoveIsMovedFirstAndRestartedOnlyIfThatDidNotHelp() {
+        EngineRecovery r = new EngineRecovery();
+        r.canReopen(true);
+        assertFalse(r.update(Health.DISCONNECTED, 0));
+        assertTrue(r.update(Health.DISCONNECTED, S)); // instead of 3 s
+        assertTrue(r.reopenFirst(Health.DISCONNECTED));
+        assertFalse(r.update(Health.DISCONNECTED, 2 * S));
+        assertTrue(r.update(Health.DISCONNECTED, 3 * S));
+        assertFalse(r.reopenFirst(Health.DISCONNECTED));
+        r.update(Health.HEALTHY, 4 * S);
+        assertFalse(r.update(Health.DEFAULT_CHANGED, 5 * S)); // the old device still plays: no hurry
+        assertFalse(r.update(Health.DEFAULT_CHANGED, 7 * S));
+        assertTrue(r.update(Health.DEFAULT_CHANGED, 8 * S));
+        assertTrue(r.reopenFirst(Health.DEFAULT_CHANGED));
+    }
+
+    @Test
+    void aDeadEngineAndAnOldOpenAlAreNeverMoved() {
+        EngineRecovery r = new EngineRecovery();
+        r.canReopen(true);
+        r.update(Health.DEAD, 0);
+        assertTrue(r.update(Health.DEAD, S));
+        assertFalse(r.reopenFirst(Health.DEAD));
+        EngineRecovery old = new EngineRecovery();
+        old.update(Health.DISCONNECTED, 0);
+        assertTrue(old.update(Health.DISCONNECTED, 3 * S));
+        assertFalse(old.reopenFirst(Health.DISCONNECTED));
+    }
+
+    @Test
     void aBriefDisconnectThatHealsDoesNothing() {
         EngineRecovery r = new EngineRecovery();
         assertFalse(r.update(Health.DISCONNECTED, 0));
