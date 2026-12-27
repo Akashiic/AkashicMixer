@@ -1,6 +1,6 @@
 # Resumo em português
 
-Atualizado em 2026-12-22. **Primeira versão, sem release, ainda não testada no pack Forbidden.**
+Atualizado em 2026-12-27. **Primeira versão, sem release, ainda não testada no pack Forbidden.**
 
 O AkashicMixer é o núcleo de som dos mods Akashic (AkashicFM e AkashicWeb dependem dele).
 
@@ -24,6 +24,9 @@ O AkashicMixer é o núcleo de som dos mods Akashic (AkashicFM e AkashicWeb depe
   tocando, ou o contrário), o Mixer reinicia o motor de som no dispositivo novo em poucos segundos, e todos os sons do
   Minecraft passam a sair por ele. A música de fundo que estava tocando volta em ~5 s (sem isso o Minecraft esperaria
   10-20 minutos). Opção `sound_engine.followDefaultDevice` (ligada).
+- **Trocar de fone sem silêncio** (27/12/2026): no TEOF 7.9 (LWJGL 3), o Mixer agora leva o som que já está tocando
+  para o dispositivo novo, em vez de reiniciar o motor. Sons, música e voz continuam. O reinício ficou só para quando
+  isso não funciona. Testado com saídas virtuais no Linux; falta testar com fone de verdade no Windows.
 - **Menu Cinematic** (02/11/2026): a música do menu e os sons da interface do Akashic Cinematic Menu ganham os
   canais **Música do Menu** e **Sons do Menu** no Mixer. O slider **Música** do Minecraft não afeta mais o menu (o
   **Master** continua valendo). Funciona por uma API nova, `routeSounds`: um mod Akashic entrega os sons do próprio

@@ -74,8 +74,8 @@ public final class MixerConfig {
             "followDefaultDevice",
             ENGINE,
             true,
-            "When Windows switches its default output (headset turned on while speakers play, or back), restart "
-                + "the sound engine on the new device so every Minecraft sound plays there. Needs recoverEngine.");
+            "When Windows switches its default output (headset turned on while speakers play, or back), take "
+                + "the sound engine to the new device so every Minecraft sound plays there. Needs recoverEngine.");
         AkashicMixerApi.addListener(MixerConfig::bind);
         if (config.hasChanged()) config.save();
     }

@@ -1,6 +1,7 @@
 package com.akashiic.mixer.client;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.IntBuffer;
 
 import net.minecraft.client.audio.SoundManager;
@@ -34,6 +35,7 @@ public final class OpenAlEngine {
     private static volatile boolean droppedLogged;
     private static final IntBuffer SCRATCH = BufferUtils.createIntBuffer(1);
     private static Field systemField;
+    private static final Method REOPEN = reopenMethod();
 
     private OpenAlEngine() {}
 
@@ -129,6 +131,42 @@ public final class OpenAlEngine {
                 return new String[] { clean(current), clean(engine) };
             } catch (LinkageError | RuntimeException e) {
                 return null;
+            }
+        }
+    }
+
+    /** {@code ALC_SOFT_reopen_device} exists only in the LWJGL 3 that lwjgl3ify brings. */
+    private static Method reopenMethod() {
+        try {
+            return Class.forName("org.lwjgl.openal.SOFTReopenDevice")
+                .getMethod("alcReopenDeviceSOFT", long.class, CharSequence.class, int[].class);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return null;
+        }
+    }
+
+    static boolean canReopen() {
+        return REOPEN != null;
+    }
+
+    /**
+     * Moves the running engine to the system's default output. The context and every sound in it live on, voice
+     * included, where a restart is over a second of silence. False when OpenAL cannot do it or finds no output that
+     * works: the engine then needs a restart. Client thread.
+     */
+    static boolean reopen() {
+        if (REOPEN == null) return false;
+        synchronized (SoundSystemConfig.THREAD_SYNC) {
+            try {
+                ALCdevice device = AL.isCreated() ? AL.getDevice() : null;
+                if (device == null || !ALC10.alcIsExtensionPresent(device, "ALC_SOFT_reopen_device")) return false;
+                long handle = device.getClass()
+                    .getField("device")
+                    .getLong(device);
+                return Boolean.TRUE.equals(REOPEN.invoke(null, handle, null, null)) && deviceConnected();
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                AkashicMixer.LOG.warn("AkashicMixer: cannot move the sound engine to another device", e);
+                return false;
             }
         }
     }
